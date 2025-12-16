@@ -1,0 +1,28 @@
+services:
+  web-app:
+    image: library-api-img
+    container_name: web-app
+    restart: unless-stopped
+    depends_on: 
+      - postgres_db
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "5084:8080"
+    networks:
+      - librarynet
+
+  postgres_db:
+    image: postgres:17
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: library_api
+    networks:
+      - librarynet
+
+networks:
+  librarynet:
+    driver: bridge
+    name: librarynet

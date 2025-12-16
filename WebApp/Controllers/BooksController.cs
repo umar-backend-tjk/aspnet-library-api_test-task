@@ -10,8 +10,13 @@ namespace WebApp.Controllers;
 public class BooksController(IBookRepository bookRepository) : ControllerBase
 {
     [HttpPost]
-    public async Task<IActionResult> CreateBook(CreateBookDto model)
+    public async Task<IActionResult> CreateBook(CreateBookDto model, [FromQuery] string? role)
     {
+        if (string.IsNullOrEmpty(role)) role = "user";
+
+        if (role != "admin")
+            return StatusCode(403, "Access denied");
+        
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
@@ -32,8 +37,13 @@ public class BooksController(IBookRepository bookRepository) : ControllerBase
     }
 
     [HttpPut]
-    public async Task<IActionResult> UpdateBook(UpdateBookDto model)
+    public async Task<IActionResult> UpdateBook(UpdateBookDto model, [FromQuery] string? role)
     {
+        if (string.IsNullOrEmpty(role)) role = "user";
+
+        if (role != "admin")
+            return StatusCode(403, "Access denied");
+        
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
@@ -54,8 +64,13 @@ public class BooksController(IBookRepository bookRepository) : ControllerBase
     }
     
     [HttpDelete]
-    public async Task<IActionResult> DeleteBook(Guid bookId)
+    public async Task<IActionResult> DeleteBook(Guid bookId, [FromQuery] string? role)
     {
+        if (string.IsNullOrEmpty(role)) role = "user";
+
+        if (role != "admin")
+            return StatusCode(403, "Access denied");
+        
         var book = await bookRepository.GetBookByIdAsync(bookId);
         if (book == null)
             return NotFound();
